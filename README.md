@@ -15,6 +15,7 @@ Named, target-local HTML and Markdown document trees for TurboWarp. This package
 [**Open the demo in TurboWarp Editor**](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-document-data%2Fsamples%2Freplace-document-text.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-document-data/samples/replace-document-text.sb3)
 
 Select **Run without sandbox**, then **Allow**, and click the green flag.
+The sample registers a short document with `parseHtml`, then shows `getDocumentText` and `serializeDocument` after `replaceDocumentText`.
 The paragraph becomes Hello TurboWarp in text and HTML.
 
 This sample enables `DOCUMENT_DATA_MVP` only while creating its extension instance, then restores the host flag. The extension default stays OFF.
@@ -24,7 +25,7 @@ Run `pnpm run samples:build` after source/bundle changes and `pnpm run samples:c
 
 ## What it does
 
-It parses HTML with parse5 and Markdown into mdast, stores the typed tree under a name, supports minimal text inspection/replacement, and deterministically serializes the native format. A Named Data provider exposes UTF-8 HTML or Markdown response bodies without depending on an unpublished shared package.
+It parses HTML with parse5 and Markdown into mdast, stores the typed tree under a name, supports minimal text inspection/replacement (at the root, at a tree path such as `$[0][1]`, or at a simple HTML selector: tag, `#id` or `.class`), and deterministically serializes the native format. A Named Data provider exposes UTF-8 HTML or Markdown response bodies without depending on an unpublished shared package.
 
 Parsed trees keep the source position of each node. Another unsandboxed extension can copy all or part of a named tree, without a string in between, through the shared document tree registry in `./composition`. No block is added for this.
 
@@ -250,7 +251,7 @@ Run `pnpm run check`.
 
 MPL-2.0. See `THIRD_PARTY_NOTICES.md` for bundled MIT-licensed dependencies.
 
-固定入力の編集範囲・互換性・切戻しについては [固定入力の編集](docs/fixed-input-editors.ja.md) を参照してください。
+For the editing scope, compatibility and rollback of fixed inputs, see [Fixed-input editors (Japanese)](docs/fixed-input-editors.ja.md).
 
 ## Persistent YAML/JSON source documents (prerelease opt-in)
 
