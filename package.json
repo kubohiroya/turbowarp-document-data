@@ -53,7 +53,7 @@
   "scripts": {
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit && pnpm run typecheck:source-integration",
-    "build": "vite build && node scripts/build-composition.mjs && pnpm run build:source-integration",
+    "build": "vite build && node scripts/build-composition.mjs && pnpm run build:source-integration && node scripts/build-samples.mjs --variant",
     "lint": "eslint src tests scripts vite.config.ts eslint.config.ts",
     "test": "vitest run tests && pnpm run test:source-integration",
     "docs": "node scripts/generate-readme.ts",
@@ -132,6 +132,18 @@
     "resourceDeclaration": {
       "schemaVersion": 1,
       "resources": []
-    }
+    },
+    "catalog": [
+      {
+        "artifact": "dist/document-data.js",
+        "variants": [
+          "dist/document-data.startup-flags.js"
+        ],
+        "dependencies": [
+          "kubohiroyayamljson",
+          "kubohiroyanameddata"
+        ]
+      }
+    ]
   }
 }
