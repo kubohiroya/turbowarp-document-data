@@ -12,9 +12,9 @@ Named, target-local HTML and Markdown document trees for TurboWarp. This package
 
 ## Runnable sample
 
-[**Open the demo in TurboWarp Editor**](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-document-data%2Fsamples%2Freplace-document-text.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-document-data/samples/replace-document-text.sb3)
+[**Open the demo in TurboWarp Plus Editor**](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-document-data%2Fsamples%2Freplace-document-text.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-document-data/samples/replace-document-text.sb3)
 
-Select **Run without sandbox**, then **Allow**, and click the green flag.
+Click the green flag.
 The sample registers a short document with `parseHtml`, then shows `getDocumentText` and `serializeDocument` after `replaceDocumentText`.
 The paragraph becomes Hello TurboWarp in text and HTML.
 
