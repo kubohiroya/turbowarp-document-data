@@ -84,6 +84,14 @@ describe('source positions', () => {
     expect(root.position).toEqual({start: at(1, 1, 0), end: at(4, 2, source.length)});
   });
 
+  // parse5 before 8.1.1 read two low surrogates as one pair and threw (GHSA-wp8c-jm64-5g84).
+  it('keeps consecutive unpaired low surrogates in HTML instead of throwing', () => {
+    const source = '<p title="\udc00\udc00">\udc00\udfff</p>';
+    const {root} = parseHtmlDocument(source);
+    expect(node(root, 0)).toMatchObject({type: 'element', attributes: {title: '\udc00\udc00'}});
+    expect(node(root, 0, 0)).toMatchObject({type: 'text', value: '\udc00\udfff'});
+  });
+
   it('gives the HTML root a position covering the whole source', () => {
     expect(parseHtmlDocument('').root.position).toEqual({start: at(1, 1, 0), end: at(1, 1, 0)});
     expect(parseHtmlDocument('a\rb\n').root.position).toEqual({start: at(1, 1, 0), end: at(3, 1, 4)});
