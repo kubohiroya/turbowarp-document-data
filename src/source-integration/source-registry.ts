@@ -61,10 +61,16 @@ export function getDocumentSourceRegistry(vm: DocumentSourceVM): DocumentSourceR
             const ensure = () => {
                 if (closed || controller.signal.aborted || vm.runtime !== runtime || !adapter.inspect().available) fail('DOCUMENT_CLOSED', 'The source editing session is no longer current.');
             };
-            const guard = (snapshot: SourceDocumentSnapshot) => {
+            // Everything guard() checks except the serialized project, which takes long in a large project.
+            const known = (snapshot: SourceDocumentSnapshot) => {
                 ensure();
                 const saved = snapshots.get(snapshot);
-                if (!saved || saved.generation !== generation || saved.fingerprint !== vm.toJSON(undefined, {allowOptimization: false}) || saved.storage !== runtime.extensionStorage || saved.targets.length !== originalTargets(runtime).length || saved.targets.some((target, index) => originalTargets(runtime)[index] !== target)) fail('PROJECT_CONFLICT', 'The project changed while resolving its source.');
+                if (!saved || saved.generation !== generation || saved.storage !== runtime.extensionStorage || saved.targets.length !== originalTargets(runtime).length || saved.targets.some((target, index) => originalTargets(runtime)[index] !== target)) fail('PROJECT_CONFLICT', 'The project changed while resolving its source.');
+                return saved;
+            };
+            const guard = (snapshot: SourceDocumentSnapshot) => {
+                const saved = known(snapshot);
+                if (saved.fingerprint !== vm.toJSON(undefined, {allowOptimization: false})) fail('PROJECT_CONFLICT', 'The project changed while resolving its source.');
                 return saved;
             };
             return Object.freeze({
@@ -114,9 +120,22 @@ export function getDocumentSourceRegistry(vm: DocumentSourceVM): DocumentSourceR
                 },
                 ...(adapter.prepareRepresentation ? {
                     async prepareRepresentation(snapshot: SourceDocumentSnapshot, request: {readonly kind: string; readonly direction: 'from-source' | 'to-source'}) {
-                        const saved = guard(snapshot);
-                        if (sourceFor(metadata()).kind === 'url') fail('SOURCE_URL_READ_ONLY', 'Embed the URL source before converting it to blocks.');
-                        return adapter.prepareRepresentation!(saved.baseSnapshot, request);
+                        const saved = known(snapshot);
+                        if (sourceFor(metadata()).kind === 'url') {
+                            guard(snapshot);
+                            fail('SOURCE_URL_READ_ONLY', 'Embed the URL source before converting it to blocks.');
+                        }
+                        // Preparing changes nothing, so compare the project afterwards: the owner can then
+                        // show at once that it is working. A changed project outranks the owner's own error.
+                        let candidate;
+                        try {
+                            candidate = await adapter.prepareRepresentation!(saved.baseSnapshot, request);
+                        } catch (cause) {
+                            guard(snapshot);
+                            throw cause;
+                        }
+                        guard(snapshot);
+                        return candidate;
                     },
                     async commitRepresentation(snapshot: SourceDocumentSnapshot, candidate: {readonly summary: string}) {return adapter.commitRepresentation!(guard(snapshot).baseSnapshot, candidate);}
                 } : {}),

@@ -37,6 +37,33 @@ test('four kinds separate storage location from representation and keep a stable
     for (const url of ['http://example.test/a.yaml','javascript:alert(1)','https://a:b@example.test/a','https://example.test/a#x']) assert.throws(()=>normalizeDocumentSource({kind:'url',filename:'a.yaml',url}),code('SOURCE_URL_INVALID'));
 });
 
+test('preparing a representation reaches its owner before the project is serialized, and still rejects a changed project',async()=>{
+    const project={targets:[{isStage:true,name:'Stage',blocks:{}}],extensionStorage:{example:{source:'value: one\n'}}};
+    const {vm}=patchVm(project),registry=getDocumentSourceRegistry(vm),serialize=vm.toJSON,events:string[]=[];
+    vm.toJSON=function(...args){events.push('serialize');return serialize.apply(this,args);};
+    let during=()=>{};
+    registry.register({id:'example',hatOpcodes:['example_dataSource'],list:()=>[{documentId:reference.documentId,filename:'main.yaml',format:'yaml',activeRepresentation:'source',representations:[{kind:'yaml-blocks',label:'YAML blocks',fromSource:true,toSource:true}]}],open:()=>({
+        inspect:()=>({available:true}),capture:()=>({source:project.extensionStorage.example.source,sourceName:'main.yaml'}),
+        async prepare(_snapshot,source){return {source};},async commit(_snapshot,candidate){return {source:candidate.source};},
+        async prepareRepresentation(){events.push('owner');during();return {summary:'ready'};},
+        async commitRepresentation(){events.push('commit');return {source:''};},
+        dispose(){},
+    })});
+    const adapter=registry.open(reference),request={kind:'yaml-blocks',direction:'from-source'} as const;
+    let snapshot=adapter.capture();events.length=0;
+    assert.deepEqual(await adapter.prepareRepresentation!(snapshot,request),{summary:'ready'});
+    assert.deepEqual(events,['owner','serialize']);
+
+    const change=()=>{project.extensionStorage.example.source+='# changed\n';};
+    during=change;
+    await assert.rejects(adapter.prepareRepresentation!(snapshot,request),code('PROJECT_CONFLICT'));
+    snapshot=adapter.capture();during=()=>{throw Error('Invalid block structure');};
+    await assert.rejects(adapter.prepareRepresentation!(snapshot,request),/Invalid block structure/);
+    during=()=>{change();throw Error('Invalid block structure');};
+    await assert.rejects(adapter.prepareRepresentation!(snapshot,request),code('PROJECT_CONFLICT'));
+    assert.equal(events.includes('commit'),false);
+});
+
 test('neutral hat names keep the disconnected root and reference-only declarations',()=>{
     const options={BlockType:{HAT:'hat'},defaultReference:reference};
     assert.equal(createDocumentSourceHatDefinition(options).text,'data source [DOCUMENT]');
