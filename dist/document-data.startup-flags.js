@@ -3,6 +3,9 @@
 // Description: Named HTML and Markdown document trees for TurboWarp and HTTP bodies.
 // By: Hiroya Kubo
 // License: MPL-2.0
+// Version: 0.10.4
+// Package: @kubohiroya/turbowarp-document-data
+// Repository: https://github.com/kubohiroya/turbowarp-document-data
 // Unsandboxed: required
 
 (() => { const flags = {"DOCUMENT_DATA_MVP":true};
@@ -14,6 +17,9 @@ try {
 // Description: Named HTML and Markdown document trees for TurboWarp and HTTP bodies.
 // By: Hiroya Kubo
 // License: MPL-2.0
+// Version: 0.10.4
+// Package: @kubohiroya/turbowarp-document-data
+// Repository: https://github.com/kubohiroya/turbowarp-document-data
 
 (function (Scratch) {
   'use strict';
